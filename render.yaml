@@ -1,3 +1,9 @@
+databases:
+  - name: flask-calendar-db
+    plan: free
+    databaseName: flask_calendar
+    user: flask_calendar_user
+
 services:
   - type: web
     name: flask-calendar-site
@@ -11,3 +17,7 @@ services:
         value: 3.12.0
       - key: SECRET_KEY
         generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: flask-calendar-db
+          property: connectionString

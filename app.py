@@ -3,11 +3,16 @@ from pathlib import Path
 import sqlite3
 
 from flask import Flask, flash, g, redirect, render_template, request, session, url_for
+import psycopg
+from psycopg.rows import dict_row
 from werkzeug.security import check_password_hash, generate_password_hash
 
 
 BASE_DIR = Path(__file__).resolve().parent
 DATABASE = Path(os.environ.get("DATABASE_PATH", str(BASE_DIR / "users.db")))
+DATABASE_URL = os.environ.get("DATABASE_URL")
+USE_POSTGRES = bool(DATABASE_URL)
+SQL_PLACEHOLDER = "%s" if USE_POSTGRES else "?"
 
 
 app = Flask(__name__)
@@ -19,12 +24,30 @@ DATABASE.parent.mkdir(parents=True, exist_ok=True)
 
 def get_db():
     if "db" not in g:
-        g.db = sqlite3.connect(DATABASE)
-        g.db.row_factory = sqlite3.Row
+        if USE_POSTGRES:
+            g.db = psycopg.connect(DATABASE_URL, row_factory=dict_row)
+        else:
+            g.db = sqlite3.connect(DATABASE)
+            g.db.row_factory = sqlite3.Row
     return g.db
 
 
 def init_db():
+    if USE_POSTGRES:
+        with psycopg.connect(DATABASE_URL) as db:
+            with db.cursor() as cursor:
+                cursor.execute(
+                    """
+                    CREATE TABLE IF NOT EXISTS users (
+                        id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+                        username TEXT NOT NULL UNIQUE,
+                        password_hash TEXT NOT NULL
+                    )
+                    """
+                )
+            db.commit()
+        return
+
     db = sqlite3.connect(DATABASE)
     db.execute(
         """
@@ -52,7 +75,10 @@ def current_user():
         return None
 
     db = get_db()
-    return db.execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()
+    return db.execute(
+        f"SELECT * FROM users WHERE id = {SQL_PLACEHOLDER}",
+        (user_id,),
+    ).fetchone()
 
 
 @app.route("/")
@@ -78,7 +104,8 @@ def register():
 
         db = get_db()
         existing_user = db.execute(
-            "SELECT id FROM users WHERE username = ?", (username,)
+            f"SELECT id FROM users WHERE username = {SQL_PLACEHOLDER}",
+            (username,),
         ).fetchone()
 
         if existing_user:
@@ -86,7 +113,7 @@ def register():
             return render_template("register.html")
 
         db.execute(
-            "INSERT INTO users (username, password_hash) VALUES (?, ?)",
+            f"INSERT INTO users (username, password_hash) VALUES ({SQL_PLACEHOLDER}, {SQL_PLACEHOLDER})",
             (username, generate_password_hash(password)),
         )
         db.commit()
@@ -104,7 +131,8 @@ def login():
 
         db = get_db()
         user = db.execute(
-            "SELECT * FROM users WHERE username = ?", (username,)
+            f"SELECT * FROM users WHERE username = {SQL_PLACEHOLDER}",
+            (username,),
         ).fetchone()
 
         if user is None or not check_password_hash(user["password_hash"], password):
