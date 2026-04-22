@@ -7,11 +7,14 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 
 BASE_DIR = Path(__file__).resolve().parent
-DATABASE = BASE_DIR / "users.db"
+DATABASE = Path(os.environ.get("DATABASE_PATH", str(BASE_DIR / "users.db")))
 
 
 app = Flask(__name__)
 app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "change-this-secret-key")
+
+
+DATABASE.parent.mkdir(parents=True, exist_ok=True)
 
 
 def get_db():
@@ -130,11 +133,12 @@ def logout():
 
 
 init_db()
+application = app
 
 
 if __name__ == "__main__":
     app.run(
         host="0.0.0.0",
         port=int(os.environ.get("PORT", 5000)),
-        debug=os.environ.get("FLASK_DEBUG", "1") == "1",
+        debug=os.environ.get("FLASK_DEBUG", "0") == "1",
     )
