@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block title %}Регистрация{% endblock %}
+
+{% block content %}
+<section class="card auth-card">
+    <div class="badge">Регистрация</div>
+    <h1>Создай аккаунт</h1>
+    <p class="subtitle">Зарегистрируйся по логину и паролю, а после входа увидишь анимацию.</p>
+
+    <form method="post" class="auth-form">
+        <label>
+            <span>Логин</span>
+            <input type="text" name="username" placeholder="Придумайте логин" required>
+        </label>
+
+        <label>
+            <span>Пароль</span>
+            <input type="password" name="password" placeholder="Придумайте пароль" required>
+        </label>
+
+        <button type="submit">Зарегистрироваться</button>
+    </form>
+
+    <p class="switch-link">Уже есть аккаунт? <a href="{{ url_for('login') }}">Войти</a></p>
+</section>
+{% endblock %}

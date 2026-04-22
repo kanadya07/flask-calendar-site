@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}Главная{% endblock %}
+
+{% block content %}
+<section class="card dashboard-card">
+    <div class="top-bar">
+        <div>
+            <div class="badge">Онлайн</div>
+            <h1>Привет, {{ user["username"] }}!</h1>
+        </div>
+        <a class="logout-link" href="{{ url_for('logout') }}">Выйти</a>
+    </div>
+
+    <p class="subtitle">После входа открывается личная страница с календарём, куда можно заглядывать каждый день и оставлять маленькие заметки.</p>
+
+    <div class="animation-box">
+        <div class="glow glow-left"></div>
+        <div class="glow glow-right"></div>
+        <div class="love-text">Мой календарь</div>
+        <div class="heart-wrap">
+            <div class="heart"></div>
+        </div>
+        <div class="sparkles">
+            <span></span>
+            <span></span>
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+    </div>
+
+    <div class="dashboard-grid">
+        <section class="card-inner calendar-panel">
+            <div class="calendar-header">
+                <div>
+                    <h2>Мой календарь</h2>
+                    <p class="panel-text">Переключай месяцы, выбирай день и записывай планы.</p>
+                </div>
+                <div class="calendar-actions">
+                    <button id="prevMonthBtn" type="button" class="ghost-button">←</button>
+                    <div id="calendarTitle" class="calendar-title"></div>
+                    <button id="nextMonthBtn" type="button" class="ghost-button">→</button>
+                </div>
+            </div>
+
+            <div class="weekday-row">
+                <span>Пн</span>
+                <span>Вт</span>
+                <span>Ср</span>
+                <span>Чт</span>
+                <span>Пт</span>
+                <span>Сб</span>
+                <span>Вс</span>
+            </div>
+
+            <div id="calendarGrid" class="calendar-grid"></div>
+        </section>
+
+        <section class="card-inner planner-panel">
+            <h2>План на день</h2>
+            <p id="selectedDateLabel" class="panel-text">Выбери день в календаре.</p>
+            <textarea id="dayNote" rows="7" placeholder="Напиши здесь свои планы, идеи или напоминание..."></textarea>
+            <div class="planner-actions">
+                <button id="saveNoteBtn" type="button">Сохранить заметку</button>
+                <button id="randomIdeaBtn" type="button" class="ghost-button">Идея дня</button>
+            </div>
+            <p id="calendarMessage" class="status-text">Календарь готов к работе.</p>
+        </section>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+{% endblock %}
